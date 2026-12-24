@@ -50,3 +50,29 @@ jobs:
         with:
           name: ios-simulator-app
           path: src-capacitor/ios/App/build/Build/Products/Release-iphonesimulator/App.app
+
+      - name: Build unsigned iOS device app
+        working-directory: src-capacitor/ios/App
+        run: |
+          xcodebuild build \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build-ipa \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package unsigned IPA
+        working-directory: src-capacitor/ios/App
+        run: |
+          rm -rf Payload build-ipa/ipa
+          mkdir -p Payload build-ipa/ipa
+          cp -R build-ipa/Build/Products/Release-iphoneos/App.app Payload/
+          ditto -ck --sequesterRsrc --keepParent Payload build-ipa/ipa/App.ipa
+          mv build-ipa/ipa/App.ipa App-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-ipa
+          path: src-capacitor/ios/App/App-unsigned.ipa
