@@ -1,0 +1,8 @@
+/dist
+/src-capacitor
+/src-cordova
+/.quasar
+/node_modules
+.eslintrc.cjs
+/src-pwa/.eslintrc.js
+/quasar.config.*.temporary.compiled*
